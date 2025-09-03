@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            background-size: cover;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            width: 400px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .container h1 {
+            color: #ff9800;
+            margin-bottom: 15px;
+            font-size: 26px;
+            font-weight: bold;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            resize: none;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        textarea:focus {
+            border-color: #ff9800;
+            box-shadow: 0 0 8px rgba(255, 152, 0, 0.5);
+            outline: none;
+        }
+        .btn-custom {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            background: #0077ff;
+            border: none;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .btn-custom:hover {
+            background: #005bb5;
+            transform: scale(1.05);
+        }
+        .btn-back {
+            background: #ff9800;
+        }
+        .btn-back:hover {
+            background: #e68900;
+        }
+    </style>
+    <script>
+        function submitFeedback() {
+            window.location.href = 'success.html';
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>We Value Your Feedback</h1>
+        <p>Let us know your thoughts about our service.</p>
+        <textarea class="form-control" placeholder="Write your feedback here..."></textarea>
+        <button class="btn btn-custom w-100 mt-3" onclick="submitFeedback()">Submit</button>
+        <button class="btn btn-custom btn-back w-100 mt-2" onclick="window.location.href='confirmation.html';">Back</button>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

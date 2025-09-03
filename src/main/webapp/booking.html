@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bookings</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+font-family: 'Arial', sans-serif;
+}
+
+body {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+min-height: 100vh;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+position: relative;
+overflow-x: hidden;
+}
+
+body::before {
+content: '';
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: url('img2.png') no-repeat center center fixed;
+background-size: cover;
+opacity: 0.3;
+z-index: -1;
+}
+
+.floating-elements {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+pointer-events: none;
+z-index: -1;
+}
+
+.float-item {
+position: absolute;
+background: rgba(255, 255, 255, 0.1);
+border-radius: 50%;
+animation: float-up 15s infinite linear;
+}
+
+.float-item:nth-child(1) {
+width: 60px;
+height: 60px;
+left: 10%;
+animation-delay: 0s;
+}
+
+.float-item:nth-child(2) {
+width: 80px;
+height: 80px;
+left: 80%;
+animation-delay: 3s;
+}
+
+.float-item:nth-child(3) {
+width: 40px;
+height: 40px;
+left: 50%;
+animation-delay: 6s;
+}
+
+@keyframes float-up {
+0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+10% { opacity: 1; }
+90% { opacity: 1; }
+100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+
+.header {
+font-size: 42px;
+font-weight: bold;
+color: white;
+margin-bottom: 30px;
+text-align: center;
+text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+letter-spacing: 2px;
+animation: glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+from { text-shadow: 0 5px 15px rgba(255, 255, 255, 0.3); }
+to { text-shadow: 0 5px 25px rgba(255, 255, 255, 0.8); }
+}
+
+.form-container {
+background: rgba(255, 255, 255, 0.95);
+padding: 35px;
+border-radius: 25px;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+width: 420px;
+text-align: center;
+backdrop-filter: blur(15px);
+border: 2px solid rgba(255, 255, 255, 0.3);
+position: relative;
+}
+
+.form-container::before {
+content: '';
+position: absolute;
+top: -3px;
+left: -3px;
+right: -3px;
+bottom: -3px;
+background: linear-gradient(45deg, #ff0081, #ff8c00, #40e0d0, #ff0081);
+border-radius: 25px;
+z-index: -1;
+background-size: 300% 300%;
+animation: border-animate 4s ease infinite;
+}
+
+@keyframes border-animate {
+0%, 100% { background-position: 0% 50%; }
+50% { background-position: 100% 50%; }
+}
+
+.form-container label {
+font-weight: bold;
+display: block;
+margin-top: 15px;
+color: #333;
+font-size: 14px;
+text-align: left;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.form-container input {
+width: 100%;
+padding: 12px 15px;
+margin-top: 8px;
+border: 2px solid #e0e0e0;
+border-radius: 15px;
+font-size: 16px;
+transition: all 0.3s ease;
+background: rgba(255, 255, 255, 0.9);
+}
+
+.form-container input:focus {
+border-color: #667eea;
+box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+outline: none;
+background: white;
+transform: scale(1.02);
+}
+
+.input-group {
+position: relative;
+margin-bottom: 10px;
+}
+
+.input-icon {
+position: absolute;
+right: 15px;
+top: 50%;
+transform: translateY(-50%);
+color: #667eea;
+font-size: 18px;
+}
+
+.buttons {
+margin-top: 30px;
+display: flex;
+justify-content: space-between;
+gap: 15px;
+}
+
+.button {
+padding: 14px 28px;
+font-size: 16px;
+color: white;
+border: none;
+border-radius: 25px;
+cursor: pointer;
+transition: all 0.3s ease;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 1px;
+position: relative;
+overflow: hidden;
+}
+
+.button::before {
+content: '';
+position: absolute;
+top: 0;
+left: -100%;
+width: 100%;
+height: 100%;
+background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+transition: left 0.5s;
+}
+
+.button:hover::before {
+left: 100%;
+}
+
+.back-button {
+background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+flex: 1;
+}
+
+.back-button:hover {
+transform: translateY(-3px);
+box-shadow: 0 12px 30px rgba(255, 107, 107, 0.6);
+}
+
+.proceed-button {
+background: linear-gradient(135deg, #28a745, #34ce57);
+box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+flex: 2;
+}
+
+.proceed-button:hover {
+transform: translateY(-3px);
+box-shadow: 0 12px 30px rgba(40, 167, 69, 0.6);
+}
+
+.load-estimate {
+background: linear-gradient(135deg, #667eea, #764ba2);
+color: white;
+padding: 10px;
+border-radius: 10px;
+margin-top: 15px;
+font-size: 14px;
+display: none;
+}
+
+.form-title {
+background: linear-gradient(135deg, #667eea, #764ba2);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+font-size: 24px;
+font-weight: bold;
+margin-bottom: 25px;
+}
+</style>
+</head>
+
+<body>
+<div class="floating-elements">
+<div class="float-item"></div>
+<div class="float-item"></div>
+<div class="float-item"></div>
+</div>
+
+<div class="header">Book Your Transport</div>
+<div class="form-container">
+<div class="form-title">Booking Details</div>
+<form id="bookingForm" action="BookingServlet" method="post">
+<div class="input-group">
+<label for="pickup">Picking Location</label>
+<input type="text" id="pickup" name="pickup" required placeholder="Enter pickup address">
+<span class="input-icon">📍</span>
+</div>
+
+<div class="input-group">
+<label for="destination">Destination</label>
+<input type="text" id="destination" name="destination" required placeholder="Enter destination address">
+<span class="input-icon">🎯</span>
+</div>
+
+<div class="input-group">
+<label for="date">Date</label>
+<input type="date" id="date" name="date" required>
+<span class="input-icon">📅</span>
+</div>
+
+<div class="input-group">
+<label for="weight">Weight of Load (kg)</label>
+<input type="number" id="weight" name="weight" required min="1" placeholder="Enter weight in kg" oninput="showEstimate()">
+<span class="input-icon">⚖️</span>
+</div>
+
+<div id="loadEstimate" class="load-estimate">
+<strong>Estimated Vehicle:</strong> <span id="recommendedVehicle"></span>
+</div>
+
+<div class="buttons">
+<button type="button" class="button back-button" onclick="window.location.href='services.html';">← Back</button>
+<button type="submit" class="button proceed-button">Proceed to Payment →</button>
+</div>
+</form>
+</div>
+
+<script>
+function showEstimate() {
+const weight = document.getElementById('weight').value;
+const estimateDiv = document.getElementById('loadEstimate');
+const vehicleSpan = document.getElementById('recommendedVehicle');
+
+if (weight) {
+let vehicle = '';
+if (weight <= 750) vehicle = 'Tata Ace Closed (₹720+)';
+else if (weight <= 1200) vehicle = 'Pickup 8ft (₹800+)';
+else if (weight <= 2500) vehicle = 'Tata 407 (₹1670+)';
+else if (weight <= 4500) vehicle = 'Tata 17ft (₹2960+)';
+else vehicle = 'Heavy Vehicle Required (Contact Support)';
+
+vehicleSpan.textContent = vehicle;
+estimateDiv.style.display = 'block';
+} else {
+estimateDiv.style.display = 'none';
+}
+}
+
+// Set minimum date to today
+document.getElementById('date').min = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

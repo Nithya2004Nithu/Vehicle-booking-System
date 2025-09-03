@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('img3.png') no-repeat center center fixed;
+            background-size: cover;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .header {
+            font-size: 40px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 25px;
+            text-align: center;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 380px;
+            text-align: left;
+            animation: fadeInUp 0.8s ease-out;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-container label {
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-container input, .form-container select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .form-container input:focus, .form-container select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .card-icons {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .card-icon {
+            width: 30px;
+            height: 20px;
+            border-radius: 4px;
+            font-size: 10px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .visa { background: #1a1f71; }
+        .mastercard { background: #eb001b; }
+        .amex { background: #006fcf; }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .security-icon {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .buttons {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .button {
+            flex: 1;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .button:hover::before {
+            left: 100%;
+        }
+
+        .back-button {
+            background: linear-gradient(45deg, #6c757d, #495057);
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .pay-button {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+
+        .pay-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .loading {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            color: #28a745;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">Secure Payment</div>
+    <div class="form-container">
+        <form action="PaymentServlet" method="post" id="paymentForm">
+            <div class="input-group">
+                <label for="name">Cardholder Name</label>
+                <input type="text" id="name" name="name" required>
+                <div class="error-message" id="name-error"></div>
+            </div>
+
+            <div class="input-group">
+                <label for="card-number">Card Number</label>
+                <input type="text" id="card-number" name="card-number" maxlength="19" placeholder="1234 5678 9012 3456" required>
+                <div class="card-icons">
+                    <div class="card-icon visa">VISA</div>
+                    <div class="card-icon mastercard">MC</div>
+                    <div class="card-icon amex">AMEX</div>
+                </div>
+                <div class="error-message" id="card-error"></div>
+            </div>
+
+            <div style="display: flex; gap: 15px;">
+                <div class="input-group" style="flex: 1;">
+                    <label for="expiry">Expiry Date</label>
+                    <input type="month" id="expiry" name="expiry" required>
+                    <div class="error-message" id="expiry-error"></div>
+                </div>
+
+                <div class="input-group" style="flex: 1;">
+                    <label for="cvv">CVV</label>
+                    <input type="password" id="cvv" name="cvv" maxlength="3" placeholder="123" required>
+                    <div class="error-message" id="cvv-error"></div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="payment-method">Payment Method</label>
+                <select id="payment-method" name="payment-method" required>
+                    <option value="">Select Payment Method</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="Net Banking">Net Banking</option>
+                    <option value="UPI">UPI</option>
+                </select>
+                <div class="error-message" id="method-error"></div>
+            </div>
+
+            <div class="security-badge">
+                <span class="security-icon">🔒</span>
+                <span>Your payment information is encrypted and secure</span>
+            </div>
+
+            <div class="buttons">
+                <button type="button" class="button back-button" onclick="window.location.href='booking.html';">
+                    Back
+                </button>
+                <button type="submit" class="button pay-button" id="payBtn">
+                    <span id="payText">Pay Now</span>
+                    <div class="loading" id="loading"></div>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Card number formatting
+        document.getElementById('card-number').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            if (formattedValue !== e.target.value) {
+                e.target.value = formattedValue;
+            }
+        });
+
+        // Real-time validation
+        function validateField(field, errorElement, validator) {
+            field.addEventListener('blur', function() {
+                if (!validator(this.value)) {
+                    errorElement.style.display = 'block';
+                    this.style.borderColor = '#dc3545';
+                } else {
+                    errorElement.style.display = 'none';
+                    this.style.borderColor = '#28a745';
+                }
+            });
+        }
+
+        validateField(
+            document.getElementById('name'),
+            document.getElementById('name-error'),
+            (value) => value.trim().length >= 2
+        );
+
+        document.getElementById('name-error').textContent = 'Please enter a valid name';
+
+        // Form submission - remove the preventDefault to allow servlet submission
+        document.getElementById('paymentForm').addEventListener('submit', function(event) {
+            const cardNumberField = document.getElementById('card-number');
+            const cardNumber = cardNumberField.value.replace(/\s/g, '');
+            const cvv = document.getElementById('cvv').value;
+            const name = document.getElementById('name').value.trim();
+            const expiry = document.getElementById('expiry').value;
+            const paymentMethod = document.getElementById('payment-method').value;
+            
+            // Update the card number field to clean format before submission
+            cardNumberField.value = cardNumber;
+            
+            // Basic client-side validation
+            if (!name || cardNumber.length !== 16 || !expiry || cvv.length !== 3 || !paymentMethod) {
+                event.preventDefault();
+                alert('Please fill all fields correctly.');
+                return;
+            }
+            
+            // Show loading animation
+            const payBtn = document.getElementById('payBtn');
+            const payText = document.getElementById('payText');
+            const loading = document.getElementById('loading');
+            
+            payText.style.display = 'none';
+            loading.style.display = 'inline-block';
+            payBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+        }
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            padding: 10px 20px;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .debug-info {
+            background: #e2e3e5;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="dashboard-container">
+            <div class="header">
+                <h1>Admin Dashboard</h1>
+                <p>Vehicle Booking Management System</p>
+                <div id="debugInfo" class="debug-info" style="display: none;"></div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <h4>Total Bookings</h4>
+                        <h2 id="totalBookings">Loading...</h2>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <h4>Total Payments</h4>
+                        <h2 id="totalPayments">Loading...</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <button class="refresh-btn" onclick="loadBookings()">Refresh Bookings</button>
+                    <button class="refresh-btn" onclick="loadPayments()">Refresh Payments</button>
+                    <button class="refresh-btn" onclick="toggleDebug()">Toggle Debug</button>
+                    <button class="refresh-btn" onclick="testConnection()">Test Connection</button>
+                </div>
+            </div>
+
+            <div id="errorContainer"></div>
+
+            <div class="table-container">
+                <h3>Recent Bookings</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>ID</th>
+                                <th>Pickup</th>
+                                <th>Destination</th>
+                                <th>Date</th>
+                                <th>Weight (kg)</th>
+                                <th>Created At</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsTable">
+                            <tr><td colspan="7" class="text-center">Loading bookings...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3>Recent Payments</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-success">
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Card Number</th>
+                                <th>Payment Method</th>
+                                <th>Created At</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsTable">
+                            <tr><td colspan="6" class="text-center">Loading payments...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let debugMode = false;
+
+        function toggleDebug() {
+            debugMode = !debugMode;
+            const debugDiv = document.getElementById('debugInfo');
+            debugDiv.style.display = debugMode ? 'block' : 'none';
+        }
+
+        function addDebugInfo(message) {
+            if (debugMode) {
+                const debugDiv = document.getElementById('debugInfo');
+                debugDiv.innerHTML += new Date().toLocaleTimeString() + ': ' + message + '<br>';
+            }
+            console.log('Debug: ' + message);
+        }
+
+        function showError(message) {
+            const errorContainer = document.getElementById('errorContainer');
+            errorContainer.innerHTML = `<div class="error-message">${message}</div>`;
+        }
+
+        function clearError() {
+            document.getElementById('errorContainer').innerHTML = '';
+        }
+
+        function testConnection() {
+            addDebugInfo('Testing servlet connection...');
+            fetch('AdminServlet?action=test')
+                .then(response => {
+                    addDebugInfo('Response status: ' + response.status);
+                    return response.text();
+                })
+                .then(data => {
+                    addDebugInfo('Response data: ' + data);
+                    showError('Connection test response: ' + data);
+                })
+                .catch(error => {
+                    addDebugInfo('Connection test failed: ' + error.message);
+                    showError('Connection test failed: ' + error.message);
+                });
+        }
+
+        function loadBookings() {
+            clearError();
+            addDebugInfo('Starting to load bookings...');
+            
+            const tbody = document.getElementById('bookingsTable');
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center">Loading bookings...</td></tr>';
+            
+            fetch('AdminServlet?action=bookings')
+                .then(response => {
+                    addDebugInfo('Bookings response status: ' + response.status);
+                    addDebugInfo('Bookings response content-type: ' + response.headers.get('content-type'));
+                    
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status + ': ' + response.statusText);
+                    }
+                    
+                    return response.text();
+                })
+                .then(text => {
+                    addDebugInfo('Raw bookings response: ' + text.substring(0, 200) + '...');
+                    
+                    // Try to parse as JSON
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        throw new Error('Invalid JSON response: ' + e.message + '. Response: ' + text.substring(0, 100));
+                    }
+                    
+                    // Handle error responses
+                    if (data.error) {
+                        throw new Error('Server error: ' + data.error);
+                    }
+                    
+                    addDebugInfo('Parsed ' + (Array.isArray(data) ? data.length : 'non-array') + ' booking records');
+                    
+                    tbody.innerHTML = '';
+                    
+                    if (!Array.isArray(data) || data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center">No bookings found</td></tr>';
+                        document.getElementById('totalBookings').textContent = '0';
+                        return;
+                    }
+
+                    data.forEach(booking => {
+                        const row = `
+                            <tr>
+                                <td>${booking.id || 'N/A'}</td>
+                                <td>${booking.pickup || 'N/A'}</td>
+                                <td>${booking.destination || 'N/A'}</td>
+                                <td>${booking.date || 'N/A'}</td>
+                                <td>${booking.weight || 'N/A'}</td>
+                                <td>${booking.created_at || 'N/A'}</td>
+                                <td><span class="status-badge status-completed">Confirmed</span></td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                    
+                    document.getElementById('totalBookings').textContent = data.length;
+                    addDebugInfo('Successfully displayed ' + data.length + ' bookings');
+                })
+                .catch(error => {
+                    console.error('Bookings error:', error);
+                    addDebugInfo('Bookings error: ' + error.message);
+                    showError('Error loading bookings: ' + error.message);
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Error loading bookings: ' + error.message + '</td></tr>';
+                    document.getElementById('totalBookings').textContent = 'Error';
+                });
+        }
+
+        function loadPayments() {
+            clearError();
+            addDebugInfo('Starting to load payments...');
+            
+            const tbody = document.getElementById('paymentsTable');
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">Loading payments...</td></tr>';
+            
+            fetch('AdminServlet?action=payments')
+                .then(response => {
+                    addDebugInfo('Payments response status: ' + response.status);
+                    addDebugInfo('Payments response content-type: ' + response.headers.get('content-type'));
+                    
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status + ': ' + response.statusText);
+                    }
+                    
+                    return response.text();
+                })
+                .then(text => {
+                    addDebugInfo('Raw payments response: ' + text.substring(0, 200) + '...');
+                    
+                    // Try to parse as JSON
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        throw new Error('Invalid JSON response: ' + e.message + '. Response: ' + text.substring(0, 100));
+                    }
+                    
+                    // Handle error responses
+                    if (data.error) {
+                        throw new Error('Server error: ' + data.error);
+                    }
+                    
+                    addDebugInfo('Parsed ' + (Array.isArray(data) ? data.length : 'non-array') + ' payment records');
+                    
+                    tbody.innerHTML = '';
+                    
+                    if (!Array.isArray(data) || data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center">No payments found</td></tr>';
+                        document.getElementById('totalPayments').textContent = '0';
+                        return;
+                    }
+
+                    data.forEach(payment => {
+                        const cardNumber = payment.card_number || 'N/A';
+                        const maskedCard = cardNumber.length > 4 ? 
+                            '**** **** **** ' + cardNumber.slice(-4) : cardNumber;
+                        
+                        const row = `
+                            <tr>
+                                <td>${payment.id || 'N/A'}</td>
+                                <td>${payment.name || 'N/A'}</td>
+                                <td>${maskedCard}</td>
+                                <td>${payment.payment_method || 'N/A'}</td>
+                                <td>${payment.created_at || 'N/A'}</td>
+                                <td><span class="status-badge status-completed">Completed</span></td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                    
+                    document.getElementById('totalPayments').textContent = data.length;
+                    addDebugInfo('Successfully displayed ' + data.length + ' payments');
+                })
+                .catch(error => {
+                    console.error('Payments error:', error);
+                    addDebugInfo('Payments error: ' + error.message);
+                    showError('Error loading payments: ' + error.message);
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error loading payments: ' + error.message + '</td></tr>';
+                    document.getElementById('totalPayments').textContent = 'Error';
+                });
+        }
+
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            addDebugInfo('Page loaded, starting data fetch...');
+            loadBookings();
+            loadPayments();
+        });
+    </script>
+</body>
+</html>
