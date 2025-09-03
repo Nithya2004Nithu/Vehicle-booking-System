@@ -27,33 +27,15 @@ This system allows users to sign up, log in, book vehicles, and view their booki
 
 ## Project Structure
 
-load-vehicle/
-├── src/main/java/transpogo/
-│ ├── AdminServlet.java
-│ ├── BookingServlet.java
-│ ├── LoginServlet.java
-│ └── SignupServlet.java
-├── src/main/webapp/
-│ ├── WEB-INF/
-│ │ ├── web.xml
-│ │ └── lib/
-│ ├── index.html
-│ ├── loginpage.html
-│ ├── booking.html
-│ ├── payment.html
-│ └── other HTML pages and images
-└── README.md
+<img width="939" height="522" alt="image" src="https://github.com/user-attachments/assets/3afc3f38-82ae-4a66-b18b-df24058607e1" />
 
-yaml
-Copy code
-
----
 
 ## How to Run
 
 1. **Clone the repository:**
-   ```bash
+
    git clone https://github.com/your-username/load-vehicle.git
+   
 Import the project into Eclipse or any Java IDE.
 
 Set up MySQL database:
@@ -74,9 +56,8 @@ Run the project on Apache Tomcat server.
 
 Open in browser:
 
-bash
-Copy code
 http://localhost:8080/load-vehicle/loginpage.html
+
 Notes
 Ensure MySQL server is running before starting Tomcat.
 
